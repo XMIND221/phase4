@@ -1,34 +1,40 @@
-import { useState } from "react";
+// client/src/components/MessageForm.jsx
+import React, { useState } from "react";
 
-export default function MessageForm({ socket, roomId, userId }) {
-    const [message, setMessage] = useState("");
+function MessageForm({ socket, roomId, userId }) {
+    const [text, setText] = useState("");
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (!message.trim()) return;
+        if (!text.trim()) return;
 
-        // Envoi du message au serveur
+        // Envoi du message via socket
         socket.emit("sendMessage", {
-            content: message,
-            senderId: userId,
+            text,
             roomId,
+            sender: userId,
         });
 
-        setMessage(""); // Reset input
+        setText("");
     };
 
     return (
-        <form onSubmit={handleSubmit} className="flex gap-2">
+        <form onSubmit={handleSubmit} className="flex gap-2 mt-2">
             <input
                 type="text"
+                className="flex-1 border rounded px-2 py-1"
                 placeholder="Écrire un message..."
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="flex-1 p-2 border rounded"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
             />
-            <button type="submit" className="bg-blue-500 text-white p-2 rounded">
+            <button
+                type="submit"
+                className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600"
+            >
                 Envoyer
             </button>
         </form>
     );
 }
+
+export default MessageForm;

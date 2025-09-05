@@ -1,49 +1,20 @@
-// client/src/components/ChatRoom.jsx
-import { useEffect, useState } from "react";
-import MessageForm from "./MessageForm";
+// client/src/pages/ChatRoom.jsx
+import React from "react";
+import { io } from "socket.io-client";
+import MessageForm from "../components/MessageForm";
+import MessageList from "../components/MessageList";
 
-export default function ChatRoom({ socket, roomId, userId }) {
-  const [messages, setMessages] = useState([]);
-  const [users, setUsers] = useState([]);
+// ⚠️ adapte l’URL selon ton backend (http://localhost:5000 par ex.)
+const socket = io("http://localhost:5000");
 
-  useEffect(() => {
-    // Réception des messages
-    socket.on("newMessage", (message) => {
-      if (message.room === roomId) setMessages((prev) => [...prev, message]);
-    });
-
-    // Mise à jour des utilisateurs présents
-    socket.on("roomUsers", (usersList) => {
-      setUsers(usersList);
-    });
-
-    return () => {
-      socket.off("newMessage");
-      socket.off("roomUsers");
-    };
-  }, [socket, roomId]);
-
+function ChatRoom({ roomId, userId }) {
   return (
-    <div className="flex flex-col h-full p-2 border rounded">
-      <div className="mb-2">
-        <h4>Utilisateurs présents:</h4>
-        <ul>
-          {users.map((u) => (
-            <li key={u._id}>{u.username}</li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="flex-1 overflow-y-auto mb-2">
-        {messages.map((msg) => (
-          <div key={msg._id}>
-            <strong>{msg.sender?.username || "Inconnu"}</strong>: {msg.content}{" "}
-            <small>{new Date(msg.createdAt).toLocaleTimeString()}</small>
-          </div>
-        ))}
-      </div>
-
+    <div className="max-w-lg mx-auto mt-10">
+      <h2 className="text-xl font-bold mb-4">Salle de discussion</h2>
+      <MessageList socket={socket} roomId={roomId} />
       <MessageForm socket={socket} roomId={roomId} userId={userId} />
     </div>
   );
 }
+
+export default ChatRoom;
